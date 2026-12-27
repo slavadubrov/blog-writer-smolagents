@@ -1,9 +1,16 @@
 """Tools for the blog generation process"""
 
-import os
 import re
+from pathlib import Path
 
 from smolagents import DuckDuckGoSearchTool, tool
+
+
+def _output_file(path: Path) -> Path:
+    output = Path("output")
+    if output.is_symlink() or not path.resolve().is_relative_to(output.resolve()):
+        raise ValueError("File must stay inside the output directory")
+    return path
 
 
 @tool
@@ -17,8 +24,8 @@ def save_to_file(filename: str, content: str) -> str:
     Returns:
         A message confirming the file was saved
     """
-    os.makedirs("output", exist_ok=True)
-    filepath = os.path.join("output", filename)
+    filepath = _output_file(Path("output") / filename)
+    filepath.parent.mkdir(parents=True, exist_ok=True)
 
     with open(filepath, "w", encoding="utf-8") as file:
         file.write(content)
@@ -37,8 +44,7 @@ def read_file(filepath: str) -> str:
         The content of the file
     """
     try:
-        with open(filepath, "r", encoding="utf-8") as file:
-            return file.read()
+        return _output_file(Path(filepath)).read_text(encoding="utf-8")
     except FileNotFoundError:
         return f"File not found: {filepath}"
 
@@ -53,8 +59,11 @@ def parse_roadmap_file(roadmap_file_path: str) -> dict:
     Returns:
         dictionary containing the topic, goal, and list of blog post outlines
     """
-    with open(roadmap_file_path, "r", encoding="utf-8") as file:
-        content = file.read()
+    path = _output_file(Path(roadmap_file_path))
+    return parse_roadmap(path.read_text(encoding="utf-8"))
+
+
+def parse_roadmap(content: str) -> dict:
 
     # Extract topic
     topic_match = re.search(r"## Topic: (.+?)(?:\n|$)", content)
@@ -101,8 +110,8 @@ def create_roadmap_file(topic: str, goal: str, posts: list[dict]) -> str:
         roadmap_content += f"{post['description']}\n\n"
 
     # Save the roadmap
-    os.makedirs("output", exist_ok=True)
     roadmap_path = "output/Blog_Series_Roadmap.md"
+    _output_file(Path(roadmap_path)).parent.mkdir(exist_ok=True)
 
     with open(roadmap_path, "w", encoding="utf-8") as file:
         file.write(roadmap_content)

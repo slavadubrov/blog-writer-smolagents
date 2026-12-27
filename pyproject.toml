@@ -3,13 +3,16 @@ name = "blog-writer-smolagents"
 version = "0.1.0"
 description = "Example project using smolagents to orchestrate AI agents for planning and writing technical blog posts, with uv for dependency management."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"
 dependencies = [
     "duckduckgo-search>=8.0.5",
     "smolagents[openai]>=1.19.0",
 ]
 
 [dependency-groups]
-dev = [
+dev = ["ruff", "pyrefly", "skylos", "pytest",
     "pre-commit>=4.2.0",
 ]
+
+[tool.uv]
+exclude-newer = "7 days"
