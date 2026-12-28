@@ -1,5 +1,16 @@
 # blog-writer-smolagents
 
+![Draft a series of related posts. Topic, writing agents, output.](docs/workflow.svg)
+
+The lockfile pins the [Pillow security fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08) until a patched wheel is available. Install Git, a C compiler and the JPEG and zlib development headers before running uv. On Ubuntu, run `sudo apt install git build-essential libjpeg-dev zlib1g-dev`. On macOS, install the Xcode command line tools and run `brew install jpeg-turbo`.
+
+With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+
+```sh
+make setup
+make test
+```
+
 This is an example project demonstrating how to use [smolagents](https://github.com/huggingface/smolagents) to orchestrate autonomous AI agents for planning and writing technical blog posts. The project uses [uv](https://github.com/astral-sh/uv) for fast Python dependency management and virtual environments.
 
 ## Overview
@@ -19,7 +30,7 @@ This is an example project demonstrating how to use [smolagents](https://github.
 
 ## Quick Start
 
-1. **Install dependencies** (requires Python >=3.13):
+1. **Install dependencies** (requires Python >=3.12):
 
    ```sh
    uv sync

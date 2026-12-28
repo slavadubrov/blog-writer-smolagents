@@ -2,12 +2,13 @@
 
 import asyncio
 import logging
+from pathlib import Path
 
 from smolagents import CodeAgent, OpenAIServerModel
 
 from agents.blog_planning_agent import BlogPlanningAgent
 from agents.blog_writing_agent import BlogWritingAgent
-from tools.blog_tools import parse_roadmap_file
+from tools.blog_tools import parse_roadmap
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +44,7 @@ class BlogManager:
         self.goal = ""
 
     def generate_blog_roadmap(
-        self, topic: str, goal: str, roadmap_file: str = None
+        self, topic: str, goal: str, roadmap_file: str | None = None
     ) -> list[dict]:
         """Generate a roadmap for the blog series.
 
@@ -63,7 +64,7 @@ class BlogManager:
         # If a roadmap file is provided, parse it
         if roadmap_file:
             logger.info("Using existing roadmap file: %s", roadmap_file)
-            roadmap_data = parse_roadmap_file(roadmap_file)
+            roadmap_data = parse_roadmap(Path(roadmap_file).read_text(encoding="utf-8"))
             self.topic = roadmap_data["topic"] or self.topic
             self.goal = roadmap_data["goal"] or self.goal
             self.blog_roadmap = roadmap_data["post_outlines"]
@@ -136,7 +137,7 @@ class BlogManager:
         topic: str,
         goal: str,
         skip_planning: bool = False,
-        roadmap_file: str = None,
+        roadmap_file: str | None = None,
     ) -> dict:
         """Run the full blog generation process.
 
