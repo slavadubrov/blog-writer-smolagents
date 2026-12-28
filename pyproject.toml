@@ -5,6 +5,7 @@ description = "Example project using smolagents to orchestrate AI agents for pla
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "pillow",
     "duckduckgo-search>=8.0.5",
     "smolagents[openai]>=1.19.0",
 ]
@@ -16,3 +17,7 @@ dev = ["ruff", "pyrefly", "skylos", "pytest",
 
 [tool.uv]
 exclude-newer = "7 days"
+
+# Upstream fix for GHSA-rr9w-vmjp-9cg9. Switch back to PyPI after the fixed release.
+[tool.uv.sources]
+pillow = { git = "https://github.com/python-pillow/Pillow.git", rev = "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08" }
