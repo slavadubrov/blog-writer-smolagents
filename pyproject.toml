@@ -1,23 +1,42 @@
 [project]
 name = "blog-writer-smolagents"
 version = "0.1.0"
-description = "Example project using smolagents to orchestrate AI agents for planning and writing technical blog posts, with uv for dependency management."
+description = "Two smolagents agents plan a series of blog posts, then write each post to a Markdown file"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    "pillow",
-    "duckduckgo-search>=8.0.5",
-    "smolagents[openai]>=1.19.0",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "smolagents[openai,toolkit]>=1.26", # toolkit: web_search and visit_webpage
 ]
 
 [dependency-groups]
-dev = ["ruff", "pyrefly", "skylos", "pytest",
-    "pre-commit>=4.2.0",
-]
+dev = ["pyrefly", "pytest", "ruff", "skylos"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"] # prompts and messages
+
+[tool.skylos]
+# Local files that are not in Git.
+exclude = [".env", ".env.*", ".skylos", "output"]
+# Pyrefly checks the types here, and there is no pre-commit file.
+ignore = ["SKY-R101", "SKY-R104"]
+
+[tool.skylos.gate]
+max_high = 0
+max_quality = 100000 # complexity and style findings are advice
+# One accepted: GHSA-rr9w-vmjp-9cg9 in Pillow's ImageMath, which this project does not call.
+# Pillow 13.0.0 is the newest release. Set this to 0 when a fixed release is out.
+max_dependency_vulnerabilities = 1
 
 [tool.uv]
 exclude-newer = "7 days"
-
-# Upstream fix for GHSA-rr9w-vmjp-9cg9. Switch back to PyPI after the fixed release.
-[tool.uv.sources]
-pillow = { git = "https://github.com/python-pillow/Pillow.git", rev = "f1d7ae17507a9131ee5f7599dd045a6ef4d40e08" }

@@ -1,101 +1,95 @@
 # blog-writer-smolagents
 
-![Draft a series of related posts. Topic, writing agents, output.](docs/workflow.svg)
+Turn a topic and a goal into first drafts of a blog series. One agent plans 5 to 7 posts, a second agent writes each post
+to a Markdown file.
 
-The lockfile pins the [Pillow security fix](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08) until a patched wheel is available. Install Git, a C compiler and the JPEG and zlib development headers before running uv. On Ubuntu, run `sudo apt install git build-essential libjpeg-dev zlib1g-dev`. On macOS, install the Xcode command line tools and run `brew install jpeg-turbo`.
+This is a small example of [smolagents](https://github.com/huggingface/smolagents), about 300 lines of Python. Use it to
+learn how a code agent works, or to get drafts that you then correct and finish.
 
-With [uv](https://docs.astral.sh/uv/) and Make, run these commands from the repository root. Python 3.14 is the default.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/roadmap-file.dark.svg">
+  <img alt="The plan is a Markdown file that an agent writes, or you. Its two headings become two runs of the writing agent, one after another, and two files with posts." src="docs/diagrams/roadmap-file.svg" width="840">
+</picture>
 
-```sh
+## Write the two example posts
+
+You need [uv](https://docs.astral.sh/uv/), Make and an [OpenAI API key](https://platform.openai.com/api-keys).
+
+```bash
+git clone https://github.com/slavadubrov/blog-writer-smolagents
+cd blog-writer-smolagents
 make setup
-make test
+cp .env-example .env      # then put your key into .env
+make example
 ```
 
-This is an example project demonstrating how to use [smolagents](https://github.com/huggingface/smolagents) to orchestrate autonomous AI agents for planning and writing technical blog posts. The project uses [uv](https://github.com/astral-sh/uv) for fast Python dependency management and virtual environments.
+`make example` makes paid calls: one agent run for each post in [`examples/roadmap.md`](examples/roadmap.md), with at most
+20 model calls in a run. `gpt-6-luna` [costs](https://developers.openai.com/api/docs/pricing) $0.10 for 1M input tokens and
+$0.50 for 1M output tokens. The program prints every step of the agents with its tokens, and these lines:
 
-## Overview
-
-**blog-writer-smolagents** coordinates specialized AI agents to research, outline, and write a series of blog posts on a given topic. It leverages smolagents for agent orchestration and includes custom tools for file management and web search (using DuckDuckGo).
-
-- **smolagents**: A framework for building and running collaborative, tool-using AI agents in Python.
-- **uv**: A fast Python package and project manager, replacing pip and poetry for dependency management and virtual environments.
-
-## Features
-
-- Plan a multi-post blog series on any technical topic
-- Research topics using DuckDuckGo search
-- Write high-quality, structured blog posts with code and diagrams
-- Save and load blog roadmaps and posts as Markdown files
-- Simple, functional Python codebase
-
-## Quick Start
-
-1. **Install dependencies** (requires Python >=3.12):
-
-   ```sh
-   uv sync
-   ```
-
-2. **Configure environment variables**:
-
-   Copy `.env-example` to `.env` and add your OpenAI API key:
-
-   ```sh
-   cp .env-example .env
-   # Edit .env and provide your OpenAI API key
-   ```
-
-   The `.env` file should look like:
-
-   ```env
-   OPENAI_API_KEY=YOUR_OPENAI_API_KEY
-   ```
-
-3. **Run the main script**:
-
-   ```sh
-   uv run main.py --topic "Your Blog Topic" --goal "Goal of the blog series"
-   ```
-
-   You can also use `--skip-planning` and `--roadmap-file` to write posts from an existing roadmap.
-
-## Project Structure
-
-- `main.py` – Entry point; uses the BlogManager agent to manage the blog planning and writing workflow
-- `agents/` – Contains specialized agents:
-  - `blog_manager_agent.py` – Orchestrates the planning and writing agents, manages the overall workflow
-  - `blog_planning_agent.py` – Plans the blog series and creates outlines
-  - `blog_writing_agent.py` – Writes blog posts based on outlines
-- `tools/` – Custom tools for file I/O, roadmap parsing, and DuckDuckGo search (all in `blog_tools.py`)
-- `models/` – Pydantic models for blog post and roadmap data (`blog_models.py`)
-- `.env-example` – Example environment file (requires your OpenAI API key)
-- `pyproject.toml` – Project dependencies and metadata
-
-## Agents & Tools
-
-- **BlogManager**: Coordinates the planning and writing process by managing the BlogPlanningAgent and BlogWritingAgent.
-- **BlogPlanningAgent**: Researches the topic, plans the blog series, and creates a roadmap using DuckDuckGo and custom tools.
-- **BlogWritingAgent**: Writes detailed blog posts using the roadmap, with research and file-saving tools.
-- **Custom Tools** (all in `tools/blog_tools.py`):
-  - `research_topic`: Uses DuckDuckGo to gather information
-  - `save_to_file`, `read_file`: For file management
-  - `parse_roadmap_file`, `create_roadmap_file`: For handling blog series roadmaps
-
-## Models
-
-- **BlogPostOutline**: Model for a single blog post outline
-- **BlogRoadmap**: Model for the entire blog series roadmap
-- **BlogPost**: Model for a single blog post
-
-## Pre-commit Hooks
-
-This project uses [pre-commit](https://pre-commit.com/) for code quality. To set up hooks, run:
-
-```sh
-uv run pre-commit install
+```text
+Plan with 2 posts: examples/roadmap.md
+Post 1 of 2: output/Blog_Post_1_When_a_cache_helps.md
+Post 2 of 2: output/Blog_Post_2_When_to_expire_it.md
 ```
 
-## References
+## Write your own series
 
-- [smolagents Documentation](https://github.com/huggingface/smolagents)
-- [uv Documentation](https://github.com/astral-sh/uv)
+Let the agent write a plan, and stop there:
+
+```bash
+uv run main.py --plan-only --topic "Caching in Python" \
+  --goal "Help backend developers to choose a cache"
+```
+
+Open `output/Blog_Series_Roadmap.md`. Remove posts, change titles and descriptions, add your own. Then let the second agent
+write the posts:
+
+```bash
+uv run main.py --roadmap-file output/Blog_Series_Roadmap.md
+```
+
+Without `--plan-only`, the program goes on and writes all planned posts.
+
+You can also write the whole plan yourself. It needs a line `## Topic: …`, a heading `## Goal` with the goal below it, and
+for each post a heading `### 1. Title` with a description. To check your plan without a paid call, use `--roadmap-file` and
+`--plan-only` together.
+
+## How an agent works
+
+Both agents are `CodeAgent`s. The model does not call tools directly: it writes Python code that calls them. The program runs
+this code, sends the printed text back to the model, and repeats this until the code calls `final_answer`.
+
+| The code can call | Result |
+| --- | --- |
+| `web_search(query)` | up to 10 results with title, address and a short text |
+| `visit_webpage(url)` | the page as Markdown, at most 40,000 characters |
+| `read_file(filepath)` | an earlier post from `output/`; only the writing agent has this tool |
+
+An answer in the wrong form goes back to the model as an error message, and the model tries again. The agents cannot write
+files. The program saves each post as soon as it is finished.
+
+## Change it
+
+| You want | Change |
+| --- | --- |
+| other instructions, a longer or shorter series | `PLAN_TASK` and `POST_TASK` in [`agents.py`](agents.py) |
+| more or fewer steps in a run | `MAX_STEPS` in [`agents.py`](agents.py) |
+| another OpenAI model | `--model-name NAME` |
+| a server with the same API, for example a local one | `OPENAI_BASE_URL` in `.env` |
+
+## Limits
+
+- The posts are drafts. Check the facts and run the code in them.
+- The model's code runs on your computer, and the web pages that the agent reads can influence it. smolagents allows only a
+  few imports and 30 seconds for each step, but this is
+  [not a sandbox](https://huggingface.co/docs/smolagents/tutorials/secure_code_execution).
+- If a run has no valid answer after 20 steps, the program stops. The finished posts stay in `output/`. The next start writes
+  all posts of the plan again.
+
+## Development
+
+`make check` runs Ruff, Pyrefly, Skylos and the tests. The tests run both agents; a local server answers in place of OpenAI.
+`make help` lists all targets. The project supports Python 3.12 and later; 3.14 is the default.
+
+License: [MIT](LICENSE).
