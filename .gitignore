@@ -78,9 +78,6 @@ target/
 profile_default/
 ipython_config.py
 
-# pyenv
-.python-version
-
 # pipenv
 Pipfile.lock
 
@@ -152,4 +149,6 @@ Icon?
 
 # macOS Finder tags
 *.DS_Store
+
+# Plans and posts that the program writes
 /output
