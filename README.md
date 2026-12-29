@@ -91,3 +91,5 @@ files. The program saves each post as soon as it is finished.
 
 `make check` runs Ruff, Pyrefly, Skylos and the tests. The tests run both agents; a local server answers in place of OpenAI.
 `make help` lists all targets. The project supports Python 3.12 and later; 3.14 is the default.
+
+License: [MIT](LICENSE).

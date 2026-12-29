@@ -3,6 +3,7 @@ name = "blog-writer-smolagents"
 version = "0.1.0"
 description = "Two smolagents agents plan a series of blog posts, then write each post to a Markdown file"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7",
